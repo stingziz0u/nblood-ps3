@@ -9,10 +9,10 @@ own XMB entry.
 
 | Game | Package | XMB name | APPID |
 |---|---|---|---|
-| Blood, Cryptic Passage | `nblood-ps3-1.1.pkg` | NBlood | `NBLOODPS3` |
-| Redneck Rampage, Suckin' Grits on Route 66 | `redneck-ps3-1.1.pkg` | Redneck Rampage | `REDNECKRM` |
-| Redneck Rampage Rides Again | `redneckridesagain-ps3-1.1.pkg` | Redneck Rampage Rides Again | `REDNECKRA` |
-| PowerSlave | `ps3xhumed-1.1.pkg` | PowerSlave Exhumed | `PS3XHUMED` |
+| Blood, Cryptic Passage | `nblood-ps3-1.1.1.pkg` | NBlood | `NBLOODPS3` |
+| Redneck Rampage, Suckin' Grits on Route 66 | `redneck-ps3-1.1.1.pkg` | Redneck Rampage | `REDNECKRM` |
+| Redneck Rampage Rides Again | `redneckridesagain-ps3-1.1.1.pkg` | Redneck Rampage Rides Again | `REDNECKRA` |
+| PowerSlave | `ps3xhumed-1.1.1.pkg` | PowerSlave Exhumed | `PS3XHUMED` |
 
 ## Lineage
 
@@ -97,7 +97,7 @@ User maps and mods should work the same way, but haven't been tested.
 
 ### Installation
 
-Install `nblood-ps3-1.1.pkg` from the XMB (shows up as "NBlood"). This
+Install `nblood-ps3-1.1.1.pkg` from the XMB (shows up as "NBlood"). This
 creates `/dev_hdd0/game/NBLOODPS3/USRDIR/` with an empty `addons/` folder
 and NBlood's own `nblood.pk3`. By FTP, place the files of your Blood 1.21
 there:
@@ -178,8 +178,8 @@ their cutscenes, saving and loading, the CD music.
 
 ### Installation
 
-Install `redneck-ps3-1.1.pkg` (shows up as "Redneck Rampage") and/or
-`redneckridesagain-ps3-1.1.pkg` ("Redneck Rampage Rides Again") from the XMB. They
+Install `redneck-ps3-1.1.1.pkg` (shows up as "Redneck Rampage") and/or
+`redneckridesagain-ps3-1.1.1.pkg` ("Redneck Rampage Rides Again") from the XMB. They
 create `/dev_hdd0/game/REDNECKRM/USRDIR/` and
 `/dev_hdd0/game/REDNECKRA/USRDIR/`, with empty `addons/` and `music/`
 folders (and for Redneck Rampage, `addons/route66/ROUTE66/`). By FTP,
@@ -258,7 +258,7 @@ name and should work the same way, but hasn't been tested.
 
 ### Installation
 
-Install `ps3xhumed-1.1.pkg` from the XMB (shows up as "PowerSlave
+Install `ps3xhumed-1.1.1.pkg` from the XMB (shows up as "PowerSlave
 Exhumed"). This creates `/dev_hdd0/game/PS3XHUMED/USRDIR/` with empty
 `addons/` and `music/` folders. By FTP:
 
@@ -314,14 +314,14 @@ Everything except Start is rebindable from OPTIONS -> Control Setup.
    ```bash
    git clone https://github.com/stingziz0u/nblood-ps3.git
    cd nblood-ps3
-   make -C ps3 -j$(nproc)                  # -> ps3/nblood-ps3-1.1.pkg
-   make -C ps3 GAME=rr -j$(nproc)          # -> ps3/redneck-ps3-1.1.pkg
-   make -C ps3 GAME=rrra -j$(nproc)        # -> ps3/redneckridesagain-ps3-1.1.pkg
-   make -C ps3 GAME=exhumed -j$(nproc)     # -> ps3/ps3xhumed-1.1.pkg
+   make -C ps3 -j$(nproc)                  # -> ps3/nblood-ps3-1.1.1.pkg
+   make -C ps3 GAME=rr -j$(nproc)          # -> ps3/redneck-ps3-1.1.1.pkg
+   make -C ps3 GAME=rrra -j$(nproc)        # -> ps3/redneckridesagain-ps3-1.1.1.pkg
+   make -C ps3 GAME=exhumed -j$(nproc)     # -> ps3/ps3xhumed-1.1.1.pkg
    ```
 
 Each game builds in its own folders, so they don't get in each other's
-way. `DEBUG=1` builds a testing package instead (`<name>-debug-1.1.pkg`,
+way. `DEBUG=1` builds a testing package instead (`<name>-debug-1.1.1.pkg`,
 "(debug)" on the XMB): always immortal, every weapon with ammo that
 doesn't run out, all the keys, and L3 + R3 together ends the level. It
 installs over the game and uses its data; installing the normal package
