@@ -711,16 +711,26 @@ void Resource::Free(void *p)
 // NBlood-PS3: Lookup by name looked for an external NAME.TYPE file on
 // every call, a failed open in each search directory: some ms on the PS3's
 // disk, for every sound started (85 thunder sounds on a lightning strike
-// in E4M1: 300 ms). Each name is looked for once per Resource: the files
-// don't change while the game runs.
-static bool Ps3ExternalChecked(void const *pRes, const char *name, const char *type)
+// in E4M1: 300 ms). A name with no external file is looked for once per
+// Resource: the files don't change while the game runs.
+//
+// Patch 49: only the misses are remembered. 1.1 remembered every name, and
+// dbLoadMap() removes a map's external node before looking it up again:
+// the second lookup skipped the file and an external map (Cryptic
+// Passage's CP01.MAP.., a user map) gave "Error opening map file".
+static bool Ps3ExternalMissed(void const *pRes, const char *name, const char *type, bool add)
 {
-    static std::unordered_set<std::string> checked;
+    static std::unordered_set<std::string> missed;
     char key[BMAX_PATH * 2 + 24];
 
     Bsnprintf(key, sizeof(key), "%p/%s.%s", pRes, name, type);
     Bstrupr(key);
-    return !checked.insert(key).second;
+    if (add)
+    {
+        missed.insert(key);
+        return true;
+    }
+    return missed.count(key) != 0;
 }
 #endif
 
@@ -731,15 +741,28 @@ DICTNODE *Resource::Lookup(const char *name, const char *type)
     dassert(type != NULL);
     //if (strlen(name) > 8 || strlen(type) > 3) return NULL;
     // Try to load external resource first
-#ifdef __PPU__
-    if (!Ps3ExternalChecked(this, name, type))
-#endif
-    AddExternalResource(name, type);
     strcpy(name2, name);
     strcpy(type2, type);
     Bstrupr(type2);
     Bstrupr(name2);
+#ifdef __PPU__
+    {
+        DICTNODE *pNode = *Probe(name2, type2);
+
+        // Already in from its file, or known not to have one: no disk.
+        if ((pNode && (pNode->flags & DICT_EXTERNAL)) || Ps3ExternalMissed(this, name, type, false))
+            return pNode;
+
+        AddExternalResource(name, type);
+        pNode = *Probe(name2, type2);
+        if (!pNode || !(pNode->flags & DICT_EXTERNAL))
+            Ps3ExternalMissed(this, name, type, true);
+        return pNode;
+    }
+#else
+    AddExternalResource(name, type);
     return *Probe(name2, type2);
+#endif
 }
 
 DICTNODE *Resource::Lookup(unsigned int id, const char *type)
