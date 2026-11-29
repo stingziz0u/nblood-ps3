@@ -211,4 +211,10 @@ void precache()
             }
         }
     }
+
+#ifdef __PPU__
+    // NBlood-PS3 patch 50: the tiles the level didn't ask for, too (hard
+    // disk hitches).
+    tilePs3LoadAll();
+#endif
 }

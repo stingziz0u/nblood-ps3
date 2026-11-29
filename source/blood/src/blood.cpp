@@ -543,6 +543,10 @@ void PreloadCache(void)
         }
     }
     memset(gotpic,0,sizeof(gotpic));
+#ifdef __PPU__
+    // Patch 50: the tiles the level didn't ask for, too (hard disk hitches).
+    tilePs3LoadAll();
+#endif
 }
 
 void EndLevel(void)

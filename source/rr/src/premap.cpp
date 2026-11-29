@@ -729,6 +729,12 @@ void G_CacheMapData(void)
 
     Bmemset(gotpic, 0, sizeof(gotpic));
 
+#ifdef __PPU__
+    // NBlood-PS3 patch 50: the tiles the level didn't ask for, too (hard
+    // disk hitches).
+    tilePs3LoadAll();
+#endif
+
     endtime = timerGetTicks();
     OSD_Printf("Cache time: %dms\n", endtime-starttime);
 }

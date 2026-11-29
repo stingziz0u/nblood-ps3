@@ -1251,6 +1251,9 @@ int32_t artLoadFiles(const char *filename, int32_t askedsize);
 void    artClearMapArt(void);
 void    artSetupMapArt(const char *filename);
 bool    tileLoad(int16_t tilenume);
+#ifdef __PPU__
+int32_t tilePs3LoadAll(void);   // NBlood-PS3 patch 50 (tiles.cpp)
+#endif
 void    tileLoadData(int16_t tilenume, int32_t dasiz, char *buffer);
 intptr_t tileLoadScaled(int const picnum, vec2_16_t* upscale = nullptr);
 int32_t tileGetCRC32(int16_t tileNum);
