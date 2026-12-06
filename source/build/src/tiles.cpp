@@ -43,6 +43,7 @@ static char artfilename[BMAX_PATH];
 static char artfilenameformat[BMAX_PATH];
 static char mapartfilename[BMAX_PATH];  // map-specific ART file name
 static int32_t mapartfnXXofs;  // byte offset to 'XX' (the number part) in the above
+static char *artfileoverride[MAXARTFILES_BASE];  // a file of another name in place of tilesXXX.art
 static int32_t artfilnum, artfilplc;
 static buildvfs_kfd artfil;
 
@@ -498,6 +499,9 @@ static const char *artGetIndexedFileName(int32_t tilefilei)
     }
     else
     {
+        if (artfileoverride[tilefilei])
+            return artfileoverride[tilefilei];
+
         Bsnprintf(artfilename, sizeof(artfilename), artfilenameformat, tilefilei);
 
         return artfilename;
@@ -589,6 +593,20 @@ static int32_t artReadIndexedFile(int32_t tilefilei)
     }
 
     return -1;
+}
+
+// The ART file read in place of tilesXXX.art number tilefilei (NULL: that
+// one again). Suckin' Grits on Route 66 as it comes: its TILESA66.ART and
+// TILESB66.ART are TILES009.ART and TILES023.ART.
+void artSetFileOverride(int32_t tilefilei, const char *filename)
+{
+    if ((unsigned)tilefilei >= MAXARTFILES_BASE)
+        return;
+
+    DO_FREE_AND_NULL(artfileoverride[tilefilei]);
+
+    if (filename)
+        artfileoverride[tilefilei] = Xstrdup(filename);
 }
 
 //

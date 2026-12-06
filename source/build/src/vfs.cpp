@@ -277,6 +277,45 @@ void removesearchpaths_withuser(int32_t usermask)
     }
 }
 
+#ifdef __PS3__
+// PS3: a relative name is USRDIR's (ps3/source/ps3_stdio.c), and USRDIR is
+// where the base game's files are, loose ones included (GOG's Redneck
+// Rampage has its GAME.CON, DEFS.CON... next to REDNECK.GRP). Tested first,
+// as on a PC, they would hide an add-on's or a mod's files of the same
+// name in its own folder (-j: Suckin' Grits on Route 66's GAME.CON in
+// addons/route66 played the base game). So the dirs of the path stack go
+// first; USRDIR is in it too (G_ExtInit: getcwd()), and "." is still
+// tested after them.
+static int32_t findfrompath_stack(const char *fn, char **where)
+{
+    char const *cpfn;
+
+    for (cpfn = fn; toupperlookup[*cpfn] == '/'; cpfn++) { }
+    char *ffn = Xstrdup(cpfn);
+
+    Bcorrectfilename(ffn,0);
+
+    // one try per dir: ps3_stdio.c's stat() finds a name in any case
+    char *pfn = (char *)Xmalloc(maxsearchpathlen + strlen(ffn) + 3);
+
+    for (searchpath_t *sp = searchpathhead; sp; sp = sp->next)
+    {
+        strcpy(pfn, sp->path);
+        strcat(pfn, ffn);
+
+        if (buildvfs_exists(pfn))
+        {
+            *where = pfn;
+            Xfree(ffn);
+            return 0;
+        }
+    }
+
+    Xfree(pfn); Xfree(ffn);
+    return -1;
+}
+#endif
+
 int32_t findfrompath(const char *fn, char **where)
 {
     // pathsearchmode == 0: tests current dir and then the dirs of the path stack
@@ -285,6 +324,11 @@ int32_t findfrompath(const char *fn, char **where)
     // sanity check -- abort if filename is empty
     if (!fn || !fn[0])
         return -1;
+
+#ifdef __PS3__
+    if (fn[0] != '/' && findfrompath_stack(fn, where) == 0)
+        return 0;
+#endif
 
     if (pathsearchmode)
     {

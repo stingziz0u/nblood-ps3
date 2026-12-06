@@ -8190,6 +8190,34 @@ static void G_Startup(void)
     if (numplayers > 1)
         initprintf("Multiplayer initialized.\n");
 
+    // Suckin' Grits on Route 66 as it comes (its files not renamed): its
+    // script is GAME66.CON, and its TILESA66.ART and TILESB66.ART take the
+    // place of TILES009.ART and TILES023.ART. Only with GAME66.CON: GOG's
+    // copy has them next to the base game's files.
+    if (RR && !RRRA)
+    {
+        char const *const con = G_ConFile();
+        char const *const slash = Bstrrchr(con, '/');
+
+        if (!Bstrcasecmp(slash ? slash + 1 : con, "GAME66.CON"))
+        {
+            static char const *const art66[2] = { "tilesa66.art", "tilesb66.art" };
+            static int32_t const num66[2] = { 9, 23 };
+
+            for (int i = 0; i < 2; i++)
+            {
+                buildvfs_kfd fil = kopen4load(art66[i], 0);
+
+                if (fil != buildvfs_kfd_invalid)
+                {
+                    kclose(fil);
+                    artSetFileOverride(num66[i], art66[i]);
+                    initprintf("Route 66: %s in place of tiles%03d.art\n", art66[i], num66[i]);
+                }
+            }
+        }
+    }
+
     {
         char *cwd;
 
