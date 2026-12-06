@@ -198,10 +198,14 @@ REDNECKRA/USRDIR/music/track02.ogg    <- optional, the CD music
 
 **Suckin' Grits on Route 66** is loose files read over Redneck Rampage's
 `REDNECK.GRP`. In `REDNECKRM/USRDIR/addons/route66/` go its `.CON` files
-(`USER66.CON`, and its own `GAME.CON` and the others), its `.ART`
-(`TILES009.ART`, `TILES023.ART`), `.VOC`, `.ANM`, `LOOKUP.DAT`,
-`PALETTE.DAT` and `TABLES.DAT`; its maps go in
-`addons/route66/ROUTE66/`.
+(`USER66.CON`, `GAME66.CON` and the others), its `.ART` (`TILESA66.ART`,
+`TILESB66.ART`), `.VOC`, `.ANM`, `LOOKUP.DAT`, `PALETTE.DAT` and
+`TABLES.DAT`; its maps go in `addons/route66/ROUTE66/`. The files can
+keep the names they come with (GOG's): the game reads `GAME66.CON` as its
+script and `TILESA66.ART` / `TILESB66.ART` in place of `TILES009.ART` /
+`TILES023.ART`. Renamed as the DOS install did it (its own `GAME.CON`,
+`TILES009.ART`, `TILES023.ART`) works too. The files in its folder go
+before the base game's, the loose ones in `USRDIR` included.
 
 **The music**: the CD's audio tracks, encoded as Ogg Vorbis and named
 `track02.ogg`, `track03.ogg` and so on (track 1 is the data track), in

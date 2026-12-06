@@ -281,6 +281,27 @@ IsDir(const char *path)
     return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
+#if defined PS3_GAME_RR && !defined PS3_GAME_RRRA
+/* a file in a folder, its name in any case (the launcher's stat() is the
+   system's: it tells "game66.con" from "GAME66.CON") */
+static int
+HasFileAnyCase(const char *dir, const char *name)
+{
+    DIR *d = opendir(dir);
+    struct dirent *de;
+    int found = 0;
+
+    if (!d)
+        return 0;
+
+    while (!found && (de = readdir(d)) != NULL)
+        found = !strcasecmp(de->d_name, name);
+
+    closedir(d);
+    return found;
+}
+#endif
+
 static int
 HasExtension(const char *name, const char *ext)
 {
@@ -395,6 +416,19 @@ ArgsForEntry(const entry_t *e)
        game's */
     AddArg("-gamegrp");
     AddArg(e->known >= 0 && !HasExtension(e->file, ".con") ? e->file : found_file[base]);
+
+#if defined PS3_GAME_RR && !defined PS3_GAME_RRRA
+    /* Suckin' Grits on Route 66 as it comes, its files not renamed: its
+       script is GAME66.CON (it reads its TILESA66.ART and TILESB66.ART in
+       place of TILES009.ART and TILES023.ART: game.cpp). Renamed (its own
+       GAME.CON in its folder), the folder's GAME.CON is found first. */
+    if (e->known >= 0 && !strcmp(known[e->known].id, "route66")
+        && !HasFileAnyCase(e->dir, "GAME.CON") && HasFileAnyCase(e->dir, "GAME66.CON"))
+    {
+        PS3_Log("Launcher: Route 66's own script, GAME66.CON");
+        AddArg("GAME66.CON");
+    }
+#endif
 
     if (e->known < 0)
     {
